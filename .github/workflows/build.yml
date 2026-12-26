@@ -1,0 +1,26 @@
+name: BARQ build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  barq:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: 7z x BARQ*.zip -osrc -y
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+      - uses: microsoft/setup-msbuild@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: ./build.ps1
+        working-directory: src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BARQ-Setup
+          path: src/dist/BARQ-Setup.exe
+          if-no-files-found: error
